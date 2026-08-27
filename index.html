@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CY Actuators: Open-source 3D-printed Cycloidal Actuators for a Bipedal Robot</title>
+<meta name="description" content="Open-source 3D-printed cycloidal quasi-direct-drive actuators for a 34 kg bipedal robot, with full bench characterization.">
+<meta name="keywords" content="Robotics, 3D-Printing, Cycloidal Actuator, Humanoid Robot, Open-source, QDD">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --a83:#0F7B86;              /* CY-8318  */
+  --aro:#B37A16;              /* CY-RO100 */
+  --stop:#C43D31;
+  --link:#3273DC;
+  --maxw:1000px;
+  --textw:820px;
+}
+html[data-theme="light"]{
+  --bg:#FFFFFF; --bg-2:#FAFAFA; --bg-3:#F5F5F5;
+  --fg:#1F1F1F; --fg-2:#4A4A4A; --fg-3:#8A8A8A;
+  --rule:#E4E4E4; --pill:#363636; --pill-fg:#FFFFFF;
+}
+html[data-theme="dark"]{
+  --bg:#14171A; --bg-2:#1B1F23; --bg-3:#22272C;
+  --fg:#E9EDF1; --fg-2:#B4BDC6; --fg-3:#7B8794;
+  --rule:#2A3037; --pill:#E9EDF1; --pill-fg:#14171A;
+  --a83:#35B2BE; --aro:#D6A63C; --stop:#E4655A; --link:#6BA5F5;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition:none!important}}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:"Noto Sans",system-ui,sans-serif;
+  font-size:16.5px; line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+  transition:background .3s,color .3s;
+}
+.container{max-width:var(--maxw); margin-inline:auto; padding-inline:24px}
+.narrow{max-width:var(--textw); margin-inline:auto}
+.mono{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums}
+a{color:var(--link); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--link); outline-offset:2px}
+
+/* ── theme toggle ── */
+#theme{
+  position:fixed; top:16px; right:16px; z-index:20;
+  width:34px; height:34px; border-radius:50%; cursor:pointer;
+  border:1px solid var(--rule); background:var(--bg-2); color:var(--fg-2);
+  display:grid; place-items:center;
+}
+#theme:hover{color:var(--fg)}
+
+/* ── hero ── */
+.hero{padding:76px 0 0; text-align:center}
+h1{
+  font-size:clamp(28px,3.6vw,40px); font-weight:700; line-height:1.28;
+  letter-spacing:-.015em; margin:0 auto; max-width:16em;
+}
+.venue{margin:22px 0 0; font-size:19px; color:var(--fg-2)}
+.authors{margin:20px auto 0; max-width:44em; font-size:17px; line-height:2}
+.authors sup{font-size:.72em}
+.affil{margin:8px 0 0; font-size:17px; color:var(--fg-2)}
+.note-line{margin:10px 0 0; font-size:14.5px; color:var(--fg-3)}
+
+.pills{display:flex; flex-wrap:wrap; gap:11px; justify-content:center; margin:30px 0 0}
+.pill{
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--pill); color:var(--pill-fg);
+  padding:9px 20px; border-radius:999px; font-size:15px; font-weight:500;
+}
+.pill:hover{text-decoration:none; opacity:.85}
+.pill svg{width:15px; height:15px; fill:currentColor}
+
+/* ── sections ── */
+section{padding:60px 0}
+h2{
+  font-size:clamp(24px,2.8vw,30px); font-weight:600; text-align:center;
+  margin:0 0 32px; letter-spacing:-.01em;
+}
+h3{font-size:19px; font-weight:600; margin:38px 0 12px}
+p{margin:0 0 18px}
+.justify{text-align:justify}
+.hr{height:1px; background:var(--rule); border:0; margin:0}
+
+figure{margin:34px 0 0}
+figure img{width:100%; display:block; border-radius:6px}
+figcaption{
+  margin-top:14px; font-size:14.5px; color:var(--fg-2);
+  text-align:center; line-height:1.6;
+}
+.placeholder{
+  width:100%; aspect-ratio:16/9; border:1px dashed var(--rule);
+  border-radius:6px; background:var(--bg-2);
+  display:grid; place-items:center; color:var(--fg-3);
+  font-family:"IBM Plex Mono",monospace; font-size:13px; text-align:center; padding:24px;
+}
+.placeholder.sq{aspect-ratio:4/3}
+.video-wrap{position:relative; padding-top:56.25%; border-radius:6px; overflow:hidden; background:var(--bg-2)}
+.video-wrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+
+/* ── media grid ── */
+.grid{display:grid; gap:22px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin-top:12px}
+.grid figure{margin:0}
+
+/* ── two units ── */
+.units{display:grid; gap:26px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); margin-top:8px}
+.unit-name{
+  display:flex; align-items:center; gap:10px;
+  font-size:18px; font-weight:600; margin:16px 0 2px;
+}
+.dot{width:10px; height:10px; border-radius:50%; flex:none}
+.unit-role{font-size:14.5px; color:var(--fg-3); margin:0 0 12px}
+.spec{width:100%; font-size:15px; border-collapse:collapse}
+.spec td{padding:6px 0; border-bottom:1px solid var(--rule)}
+.spec td:last-child{text-align:right; font-family:"IBM Plex Mono",monospace}
+.spec tr:last-child td{border-bottom:0}
+
+/* ── data table ── */
+table.data{width:100%; border-collapse:collapse; font-size:15px; margin-top:8px}
+table.data th, table.data td{padding:10px 10px; border-bottom:1px solid var(--rule)}
+table.data thead th{
+  font-size:13px; font-weight:600; color:var(--fg-3);
+  border-bottom:1.5px solid var(--rule); text-align:left;
+}
+table.data thead th.r, table.data td.r{text-align:right}
+table.data td.r{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; white-space:nowrap}
+.c83{color:var(--a83)} .cro{color:var(--aro)}
+.method{color:var(--fg-3); font-size:13.5px}
+.unmeasured{color:var(--fg-3); font-style:italic}
+@media(max-width:640px){
+  table.data .method{display:none}
+}
+
+/* ── chart ── */
+.chart-box{margin-top:8px}
+svg.chart{display:block; width:100%; height:auto}
+.legend{display:flex; gap:24px; justify-content:center; margin-top:16px; font-size:14px; color:var(--fg-2)}
+.legend b{display:inline-flex; align-items:center; gap:8px; font-weight:400}
+.sw{width:18px; height:2.5px; border-radius:2px}
+.readout{
+  text-align:center; margin-top:10px; min-height:22px;
+  font-family:"IBM Plex Mono",monospace; font-size:13.5px; color:var(--fg-3);
+}
+.readout b{color:var(--fg); font-weight:500}
+
+/* ── callout ── */
+.callout{
+  background:var(--bg-2); border-left:3px solid var(--stop);
+  padding:18px 22px; border-radius:0 6px 6px 0; margin:26px 0 0;
+  font-size:15.5px; color:var(--fg-2);
+}
+.callout b{color:var(--fg)}
+
+/* ── tradeoff ── */
+table.trade{width:100%; border-collapse:collapse; font-size:15px; margin-top:8px}
+table.trade th, table.trade td{padding:9px 10px; border-bottom:1px solid var(--rule)}
+table.trade thead th{font-size:13px; font-weight:600; color:var(--fg-3); text-align:right}
+table.trade thead th:first-child{text-align:left}
+table.trade td:not(:first-child){text-align:right; font-family:"IBM Plex Mono",monospace}
+.better{color:var(--a83)} .worse{color:var(--stop)}
+
+/* ── code block ── */
+pre{
+  background:var(--bg-2); border:1px solid var(--rule); border-radius:6px;
+  padding:18px 20px; overflow-x:auto; font-family:"IBM Plex Mono",monospace;
+  font-size:13.5px; line-height:1.65; color:var(--fg-2); margin:0;
+}
+ul{margin:0 0 18px; padding-left:22px}
+li{margin:6px 0}
+
+footer{border-top:1px solid var(--rule); padding:34px 0 56px; text-align:center; color:var(--fg-3); font-size:14px}
+footer p{margin:6px 0}
+</style>
+</head>
+<body>
+
+<button id="theme" aria-label="Switch colour theme" title="Switch theme">
+  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3"/>
+    <path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/>
+  </svg>
+</button>
+
+<!-- ══════════════ HERO ══════════════ -->
+<div class="hero container">
+  <h1>CY Actuators: Open-source 3D-printed Cycloidal Actuators for a 34&nbsp;kg Bipedal Robot</h1>
+
+  <p class="venue">Open Hardware Release · 2026</p>
+
+  <p class="authors">
+    <a href="#">Your Name</a><sup>1</sup>
+  </p>
+  <p class="affil"><sup>1</sup>Your Lab / Affiliation</p>
+  <p class="note-line">All values on this page are bench measurements, not datasheet calculations.</p>
+
+  <div class="pills">
+    <a class="pill" href="https://github.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      Code
+    </a>
+    <a class="pill" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16"><path d="M4 1h6l4 4v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm5 1v4h4L9 2z"/></svg>
+      CAD &amp; BOM
+    </a>
+    <a class="pill" href="#measured">
+      <svg viewBox="0 0 16 16"><path d="M1 14h14v1H1v-1zm2-4h2v4H3v-4zm4-5h2v9H7V5zm4-4h2v13h-2V1z"/></svg>
+      Bench Data
+    </a>
+    <a class="pill" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16"><path d="M2 3h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm4 2.5v5l4-2.5-4-2.5z"/></svg>
+      Video
+    </a>
+  </div>
+
+  <figure>
+    <div class="video-wrap">
+      <div class="placeholder" style="aspect-ratio:auto;height:100%;position:absolute;inset:0;border-radius:0">
+        embed a YouTube iframe here, or replace with a cover image
+      </div>
+    </div>
+  </figure>
+</div>
+
+<!-- ══════════════ OVERVIEW ══════════════ -->
+<section>
+  <div class="container narrow">
+    <h2>Overview</h2>
+    <p class="justify">
+      Most open humanoid designs publish a bill of materials and a specification
+      sheet derived from motor datasheets. Printed gearboxes rarely reach those
+      numbers, and the gap is where reproduction attempts fail. This project
+      releases two quasi-direct-drive actuators built around a printed cycloidal
+      stage, together with the bench measurements that describe what they actually
+      do — peak and continuous torque, friction, backlash, reflected inertia and
+      efficiency.
+    </p>
+    <p class="justify">
+      The stage loads its pins in compression across many contact points rather
+      than bending a single tooth, which suits the anisotropy of an FDM part. Two
+      sizes share one parametric model: changing the pin count, pin circle and
+      eccentricity retargets it to a different motor, with the reduction following
+      <span class="mono">i = N − 1</span>. Thirteen of these joints drive a 34&nbsp;kg
+      bipedal lower body.
+    </p>
+    <p class="justify">
+      We also publish the results that came out badly. The 16:1 unit stops
+      converting current into torque above 24&nbsp;A, its stall efficiency is half
+      that of the 12:1, and its continuous rating is still unmeasured because we
+      had no thermometer. Those limits are part of the release.
+    </p>
+
+    <figure>
+      <div class="placeholder">static/cover.jpg — assembled leg or actuator hero shot</div>
+      <figcaption>The 12:1 and 16:1 actuators and the 13-DoF lower body they drive.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══════════════ UNITS ══════════════ -->
+<section>
+  <div class="container">
+    <h2>Two Sizes, One Model</h2>
+    <div class="narrow">
+      <p class="justify" style="text-align:center;color:var(--fg-2)">
+        Both stages come from the same parametric CAD. Only the pin count, pin
+        circle diameter and eccentricity differ.
+      </p>
+    </div>
+
+    <div class="units">
+      <div>
+        <div class="placeholder sq">static/cy-8318.jpg</div>
+        <div class="unit-name"><span class="dot" style="background:var(--a83)"></span>CY-8318</div>
+        <p class="unit-role">Hip, ankle and waist — 11 joints</p>
+        <table class="spec">
+          <tr><td>Motor</td><td>Eaglepower 8318, 100 KV</td></tr>
+          <tr><td>Reduction</td><td>12:1 (13 pins)</td></tr>
+          <tr><td>Peak torque</td><td>39.4 N·m</td></tr>
+          <tr><td>Continuous torque</td><td>≈20 N·m</td></tr>
+          <tr><td>Max speed</td><td>15.7 rad/s</td></tr>
+          <tr><td>Stall efficiency</td><td>70 %</td></tr>
+          <tr><td>Backlash</td><td>0.39 arcmin</td></tr>
+        </table>
+      </div>
+
+      <div>
+        <div class="placeholder sq">static/cy-ro100.jpg</div>
+        <div class="unit-name"><span class="dot" style="background:var(--aro)"></span>CY-RO100</div>
+        <p class="unit-role">Knee — 2 joints</p>
+        <table class="spec">
+          <tr><td>Motor</td><td>CubeMars RO100, 55 KV, frameless</td></tr>
+          <tr><td>Reduction</td><td>16:1 (17 pins)</td></tr>
+          <tr><td>Peak torque</td><td>33.2 N·m</td></tr>
+          <tr><td>Continuous torque</td><td><span class="unmeasured">not measured</span></td></tr>
+          <tr><td>Max speed</td><td>5.9 rad/s</td></tr>
+          <tr><td>Stall efficiency</td><td>34.7 %</td></tr>
+          <tr><td>Backlash</td><td>10.51 arcmin</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="narrow">
+      <div class="callout">
+        <b>The RO100 is a frameless motor.</b> It ships as a rotor ring and a stator —
+        no bearings, no housing, no shaft. Assembled without bearing support the
+        rotor is pulled into the stator and contacts it. Budget for the bearing
+        pair and a rigid housing before ordering the motor.
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══════════════ MEASURED ══════════════ -->
+<section id="measured">
+  <div class="container narrow">
+    <h2>Bench Characterization</h2>
+    <p class="justify">
+      Torque was measured with a 0.42&nbsp;m lever bearing on a 40&nbsp;kg load cell,
+      verified by hanging a known mass at the contact point. Friction, inertia and
+      backlash are derived from motor current and encoder position and do not
+      involve the load cell. All torques below are at the output shaft.
+    </p>
+
+    <figure class="chart-box">
+      <svg class="chart" id="chart" viewBox="0 0 900 400" role="img"
+        aria-label="Output torque against phase current. CY-8318 rises linearly to 39.4 newton metres at 40 amps. CY-RO100 stops rising above 24 amps."></svg>
+      <div class="legend">
+        <b><i class="sw" style="background:var(--a83)"></i>CY-8318 · 12:1</b>
+        <b><i class="sw" style="background:var(--aro)"></i>CY-RO100 · 16:1</b>
+      </div>
+      <div class="readout" id="readout">Hover a point to read it.</div>
+      <figcaption>
+        Stall test: output torque against phase current. Above 24&nbsp;A the
+        CY-RO100 stops converting current into torque — a further 16&nbsp;A buys
+        3&nbsp;N·m. The CY-8318 was still linear when the test was stopped at
+        40&nbsp;A, so 39.4&nbsp;N·m is where we quit, not where it failed.
+      </figcaption>
+    </figure>
+
+    <h3>Measured values</h3>
+    <table class="data">
+      <thead>
+        <tr><th>Metric</th><th class="r">CY-8318</th><th class="r">CY-RO100</th><th class="method">Method</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Peak torque</td><td class="r c83">39.4 N·m</td><td class="r cro">33.2 N·m</td><td class="method">Stall step, 1.5 s hold, 20 s cooling</td></tr>
+        <tr><td>Continuous torque</td><td class="r c83">≈20 N·m</td><td class="r"><span class="unmeasured">not measured</span></td><td class="method">15 min hold, stopped on housing temperature</td></tr>
+        <tr><td>Effective torque constant</td><td class="r c83">0.802</td><td class="r cro">0.964</td><td class="method">Linear-region slope, N·m/A</td></tr>
+        <tr><td>Stall efficiency</td><td class="r c83">70 %</td><td class="r cro">34.7 %</td><td class="method">Measured slope ÷ ideal K<sub>t</sub>·i</td></tr>
+        <tr><td>Max speed (output)</td><td class="r c83">15.7 rad/s</td><td class="r cro">5.9 rad/s</td><td class="method">No load</td></tr>
+        <tr><td>Coulomb friction</td><td class="r c83">1.06 N·m</td><td class="r cro">1.44 N·m</td><td class="method">Speed sweep, steady-state current, n=5</td></tr>
+        <tr><td>Viscous coefficient</td><td class="r c83">0.073</td><td class="r cro">0.254</td><td class="method">Slope of the same sweep, N·m·s/rad</td></tr>
+        <tr><td>Breakaway torque</td><td class="r c83">2.04 N·m</td><td class="r cro">3.03 N·m</td><td class="method">Torque ramp, 5 mN·m steps, both directions</td></tr>
+        <tr><td>Backlash</td><td class="r c83">0.39′</td><td class="r cro">10.51′</td><td class="method">Bidirectional approach, motor-side encoder</td></tr>
+        <tr><td>Reflected inertia</td><td class="r c83">0.182 kg·m²</td><td class="r cro">0.419 kg·m²</td><td class="method">Torque step, angular acceleration fit</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:14px;color:var(--fg-3);margin-top:14px">
+      Italicised entries are gaps in the data, not estimates. Repeatability:
+      Coulomb friction 1.061 ± 0.016 N·m over five runs; breakaway torque
+      2.04 ± 0.42 N·m over ten — that spread is real and depends on where the
+      disc stops against the pins.
+    </p>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══════════════ WHAT WENT WRONG ══════════════ -->
+<section>
+  <div class="container narrow">
+    <h2>What Went Wrong</h2>
+    <p class="justify" style="text-align:center;color:var(--fg-2)">
+      Two results worth publishing precisely because they are inconvenient.
+    </p>
+
+    <h3>Clamping the housing trades one friction for another</h3>
+    <p class="justify">
+      On the CY-RO100 we tightened the housing to remove rotor play and
+      re-measured, changing nothing else.
+    </p>
+
+    <table class="trade">
+      <thead>
+        <tr><th>Metric</th><th>Loose</th><th>Tightened</th><th>Change</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Viscous coefficient</td><td>0.529</td><td>0.254</td><td class="better">−52 %</td></tr>
+        <tr><td>Backlash</td><td>15.45′</td><td>10.51′</td><td class="better">−32 %</td></tr>
+        <tr><td>Reflected inertia</td><td>0.505</td><td>0.419</td><td class="better">−17 %</td></tr>
+        <tr><td>Speed error @ 10 rev/s</td><td>+3.4 %</td><td>+1.1 %</td><td class="better">−68 %</td></tr>
+        <tr><td>Breakaway torque</td><td>2.13</td><td>3.03</td><td class="worse">+43 %</td></tr>
+        <tr><td>Stall efficiency</td><td>41.8 %</td><td>34.7 %</td><td class="worse">−17 %</td></tr>
+      </tbody>
+    </table>
+
+    <p class="justify" style="margin-top:22px">
+      Everything describing the joint <em>while moving</em> improved. Everything
+      describing <em>starting to move</em> got worse. Coulomb friction did not
+      change at all (1.455 → 1.44 N·m), which suggests it belongs to the disc–pin
+      contact rather than to how the housing is held. There is presumably a
+      preload that gets the low viscous number without the stiction penalty. We
+      have not found it, and the published values are from the tightened build.
+    </p>
+
+    <h3>The thermal limit is the gearbox, not the motor</h3>
+    <p class="justify">
+      Holding a fixed torque for 15 minutes, winding current rose by under 1 % at
+      every load we tried — the motor was never the constraint. The run was
+      stopped by hand because the printed housing became too hot to hold.
+    </p>
+
+    <div class="callout">
+      <b>We had no thermometer.</b> “Too hot to hold” is the entire basis for the
+      20 N·m continuous figure. Treat it as a floor, not a characterization. If you
+      reproduce this, instrument the gearbox housing — that is where the duty limit
+      lives.
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══════════════ BUILD ══════════════ -->
+<section>
+  <div class="container">
+    <h2>Building One</h2>
+    <div class="narrow">
+      <h3>Printing</h3>
+      <ul>
+        <li>PA-CF, dried immediately before printing — it absorbs moisture within hours</li>
+        <li>0.4 mm hardened nozzle; carbon fill erodes brass in a few hundred grams</li>
+        <li>0.2 mm layers, 6 walls, 40 % gyroid</li>
+        <li>Anneal at 80 °C for 4 h and cool in the oven. Parts shrink, and the
+            model is dimensioned for it — do not anneal some parts and not others</li>
+      </ul>
+
+      <h3>Encoder and wiring</h3>
+      <ul>
+        <li>The magnet must be <em>diametrically</em> magnetized. Axial magnets
+            mount and spin normally but read almost flat, which looks like a dead
+            sensor rather than a wrong part</li>
+        <li>0.5–3 mm air gap between magnet face and sensor</li>
+        <li>Twisting the three motor phase leads was the single largest fix for
+            intermittent SPI dropouts</li>
+        <li>Retry closed-loop entry two or three times before reporting a fault —
+            first-attempt failures are common and clear on their own</li>
+      </ul>
+
+      <h3>Joint zeroing</h3>
+      <p class="justify">
+        The encoder reads the motor shaft, so one output revolution spans twelve
+        encoder revolutions and the reading alone leaves twelve candidate output
+        positions. The reduction ratio is exactly the number of candidates to
+        disambiguate. Joint zero has to be recovered after every power cycle,
+        either from a reference pose or by homing against a mechanical stop with
+        the robot suspended.
+      </p>
+    </div>
+
+    <div class="grid" style="margin-top:34px">
+      <figure><div class="placeholder sq">static/exploded.png</div>
+        <figcaption>Exploded view of the 12:1 stage</figcaption></figure>
+      <figure><div class="placeholder sq">static/disc.png</div>
+        <figcaption>Cycloidal discs at 180° phase offset</figcaption></figure>
+      <figure><div class="placeholder sq">static/bench.jpg</div>
+        <figcaption>Torque rig: lever arm on a bar load cell</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══════════════ CITE ══════════════ -->
+<section>
+  <div class="container narrow">
+    <h2>Citation</h2>
+    <pre>@misc{cy2026actuators,
+  title  = {CY Actuators: Open-source 3D-printed Cycloidal Actuators
+            for a Bipedal Robot},
+  author = {Your Name},
+  year   = {2026},
+  url    = {https://your-org.github.io/cy-actuators}
+}</pre>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ══════════════ ACK ══════════════ -->
+<section>
+  <div class="container narrow">
+    <h2>Acknowledgements</h2>
+    <p class="justify">
+      This design follows the cycloidal approach demonstrated by
+      <a href="https://lite.berkeley-humanoid.org/" target="_blank" rel="noopener">Berkeley Humanoid Lite</a>,
+      and builds on the open ODrive firmware and toolchain. Thanks to everyone who
+      answered questions while the gearboxes were still failing.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Hardware under CERN-OHL-S · Code and data under MIT</p>
+    <p>Page source available in the project repository.</p>
+  </div>
+</footer>
+
+<script>
+/* theme */
+const root = document.documentElement;
+const saved = localStorage.getItem('cy-theme');
+if (saved) root.dataset.theme = saved;
+document.getElementById('theme').addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('cy-theme', root.dataset.theme);
+  draw();
+});
+
+/* measured stall data: [phase current A, output torque N·m] */
+const A83 = [[1.97,0.68],[3.97,1.71],[5.98,7.99],[8.02,9.97],[10.02,12.11],
+             [12.00,16.86],[14.98,19.41],[18.02,22.46],[21.02,25.15],
+             [23.99,28.15],[27.97,30.74],[32.10,34.97],[36.03,38.86],[40.03,39.40]];
+const ARO = [[1.99,4.77],[3.95,12.12],[6.02,15.95],[8.03,20.27],[9.98,23.07],
+             [12.06,25.50],[15.03,29.27],[18.03,33.49],[21.02,36.04],
+             [23.95,36.11],[28.14,38.20],[31.92,38.75],[34.83,40.03]];
+
+const W=900,H=400,M={t:26,r:26,b:48,l:58}, xMax=42, yMax=42;
+const px=v=>M.l+(v/xMax)*(W-M.l-M.r);
+const py=v=>H-M.b-(v/yMax)*(H-M.t-M.b);
+const path=d=>d.map((p,i)=>(i?'L':'M')+px(p[0]).toFixed(1)+' '+py(p[1]).toFixed(1)).join(' ');
+
+function draw(){
+  const cs=getComputedStyle(root);
+  const c83=cs.getPropertyValue('--a83').trim(), cro=cs.getPropertyValue('--aro').trim();
+  const rule=cs.getPropertyValue('--rule').trim(), dim=cs.getPropertyValue('--fg-3').trim();
+  const stop=cs.getPropertyValue('--stop').trim(), bg=cs.getPropertyValue('--bg').trim();
+  let s='';
+  for(let v=0;v<=40;v+=10){
+    s+=`<line x1="${M.l}" y1="${py(v)}" x2="${W-M.r}" y2="${py(v)}" stroke="${rule}" stroke-width="1"/>`;
+    s+=`<text x="${M.l-10}" y="${py(v)+4}" text-anchor="end" fill="${dim}" font-family="IBM Plex Mono,monospace" font-size="11">${v}</text>`;
+    s+=`<text x="${px(v)}" y="${H-M.b+22}" text-anchor="middle" fill="${dim}" font-family="IBM Plex Mono,monospace" font-size="11">${v}</text>`;
+  }
+  s+=`<text x="${M.l-10}" y="${M.t+2}" text-anchor="end" fill="${dim}" font-family="IBM Plex Mono,monospace" font-size="10.5">N·m</text>`;
+  s+=`<text x="${W-M.r}" y="${H-M.b+22}" text-anchor="end" fill="${dim}" font-family="IBM Plex Mono,monospace" font-size="10.5">A</text>`;
+  s+=`<line x1="${px(24)}" y1="${M.t}" x2="${px(24)}" y2="${H-M.b}" stroke="${stop}" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>`;
+  s+=`<text x="${px(24)+8}" y="${M.t+13}" fill="${stop}" font-family="IBM Plex Mono,monospace" font-size="11">24 A · RO100 stops climbing</text>`;
+  s+=`<path d="${path(ARO)}" fill="none" stroke="${cro}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  s+=`<path d="${path(A83)}" fill="none" stroke="${c83}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  const dots=(d,c,n)=>d.map(p=>`<circle class="pt" tabindex="0" data-s="${n}" data-x="${p[0]}" data-y="${p[1]}" cx="${px(p[0]).toFixed(1)}" cy="${py(p[1]).toFixed(1)}" r="3.3" fill="${c}" stroke="${bg}" stroke-width="1.4"/>`).join('');
+  s+=dots(ARO,cro,'CY-RO100')+dots(A83,c83,'CY-8318');
+  const el=document.getElementById('chart'); el.innerHTML=s;
+  const out=document.getElementById('readout');
+  el.querySelectorAll('.pt').forEach(pt=>{
+    const show=()=>{out.innerHTML=`<b>${pt.dataset.s}</b> &nbsp;${(+pt.dataset.x).toFixed(1)} A &nbsp;→&nbsp; <b>${(+pt.dataset.y).toFixed(2)} N·m</b> &nbsp;·&nbsp; ${(pt.dataset.y/pt.dataset.x).toFixed(3)} N·m per A`; pt.setAttribute('r',5.4);};
+    const hide=()=>{out.textContent='Hover a point to read it.'; pt.setAttribute('r',3.3);};
+    pt.addEventListener('mouseenter',show); pt.addEventListener('mouseleave',hide);
+    pt.addEventListener('focus',show); pt.addEventListener('blur',hide);
+  });
+}
+draw();
+</script>
+</body>
+</html>
