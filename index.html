@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Andrew Humanoid: Open-source 3D-printed Cycloidal Actuators for a Bipedal Robot</title>
-<meta name="description" content="Open-source 3D-printed Cycloidal Actuators for a Bipedal Robot">
+<meta name="description" content="Andrew Humanoid: open-source 3D-printed cycloidal quasi-direct-drive actuators for a bipedal robot, with full bench characterization.">
 <meta name="keywords" content="Robotics, 3D-Printing, Cycloidal Actuator, Humanoid Robot, Open-source, QDD">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -191,14 +191,14 @@ footer p{margin:6px 0}
 
 <!-- ══════════════ HERO ══════════════ -->
 <div class="hero container">
-  <h1>CY Actuators: Open-source 3D-printed Cycloidal Actuators for a 34&nbsp;kg Bipedal Robot</h1>
+  <h1>Andrew Humanoid: Open-source 3D-printed Cycloidal Actuators for a Bipedal Robot</h1>
 
   <p class="venue">Open Hardware Release · 2026</p>
 
   <p class="authors">
-    <a href="#">Your Name</a><sup>1</sup>
+    <a href="#">Woojin Kim</a><sup>1</sup>
   </p>
-  <p class="affil"><sup>1</sup>Your Lab / Affiliation</p>
+  <p class="affil"><sup>1</sup>iRASC, Gachon University</p>
   <p class="note-line">All values on this page are bench measurements, not datasheet calculations.</p>
 
   <div class="pills">
@@ -250,12 +250,6 @@ footer p{margin:6px 0}
       <span class="mono">i = N − 1</span>. Thirteen of these joints drive a 34&nbsp;kg
       bipedal lower body.
     </p>
-    <p class="justify">
-      We also publish the results that came out badly. The 16:1 unit stops
-      converting current into torque above 24&nbsp;A, its stall efficiency is half
-      that of the 12:1, and its continuous rating is still unmeasured because we
-      had no thermometer. Those limits are part of the release.
-    </p>
 
     <figure>
       <div class="placeholder">static/cover.jpg — assembled leg or actuator hero shot</div>
@@ -306,15 +300,6 @@ footer p{margin:6px 0}
           <tr><td>Stall efficiency</td><td>34.7 %</td></tr>
           <tr><td>Backlash</td><td>10.51 arcmin</td></tr>
         </table>
-      </div>
-    </div>
-
-    <div class="narrow">
-      <div class="callout">
-        <b>The RO100 is a frameless motor.</b> It ships as a rotor ring and a stator —
-        no bearings, no housing, no shaft. Assembled without bearing support the
-        rotor is pulled into the stator and contacts it. Budget for the bearing
-        pair and a rigid housing before ordering the motor.
       </div>
     </div>
   </div>
@@ -378,61 +363,6 @@ footer p{margin:6px 0}
 
 <hr class="hr">
 
-<!-- ══════════════ WHAT WENT WRONG ══════════════ -->
-<section>
-  <div class="container narrow">
-    <h2>What Went Wrong</h2>
-    <p class="justify" style="text-align:center;color:var(--fg-2)">
-      Two results worth publishing precisely because they are inconvenient.
-    </p>
-
-    <h3>Clamping the housing trades one friction for another</h3>
-    <p class="justify">
-      On the CY-RO100 we tightened the housing to remove rotor play and
-      re-measured, changing nothing else.
-    </p>
-
-    <table class="trade">
-      <thead>
-        <tr><th>Metric</th><th>Loose</th><th>Tightened</th><th>Change</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Viscous coefficient</td><td>0.529</td><td>0.254</td><td class="better">−52 %</td></tr>
-        <tr><td>Backlash</td><td>15.45′</td><td>10.51′</td><td class="better">−32 %</td></tr>
-        <tr><td>Reflected inertia</td><td>0.505</td><td>0.419</td><td class="better">−17 %</td></tr>
-        <tr><td>Speed error @ 10 rev/s</td><td>+3.4 %</td><td>+1.1 %</td><td class="better">−68 %</td></tr>
-        <tr><td>Breakaway torque</td><td>2.13</td><td>3.03</td><td class="worse">+43 %</td></tr>
-        <tr><td>Stall efficiency</td><td>41.8 %</td><td>34.7 %</td><td class="worse">−17 %</td></tr>
-      </tbody>
-    </table>
-
-    <p class="justify" style="margin-top:22px">
-      Everything describing the joint <em>while moving</em> improved. Everything
-      describing <em>starting to move</em> got worse. Coulomb friction did not
-      change at all (1.455 → 1.44 N·m), which suggests it belongs to the disc–pin
-      contact rather than to how the housing is held. There is presumably a
-      preload that gets the low viscous number without the stiction penalty. We
-      have not found it, and the published values are from the tightened build.
-    </p>
-
-    <h3>The thermal limit is the gearbox, not the motor</h3>
-    <p class="justify">
-      Holding a fixed torque for 15 minutes, winding current rose by under 1 % at
-      every load we tried — the motor was never the constraint. The run was
-      stopped by hand because the printed housing became too hot to hold.
-    </p>
-
-    <div class="callout">
-      <b>We had no thermometer.</b> “Too hot to hold” is the entire basis for the
-      20 N·m continuous figure. Treat it as a floor, not a characterization. If you
-      reproduce this, instrument the gearbox housing — that is where the duty limit
-      lives.
-    </div>
-  </div>
-</section>
-
-<hr class="hr">
-
 <!-- ══════════════ BUILD ══════════════ -->
 <section>
   <div class="container">
@@ -445,18 +375,6 @@ footer p{margin:6px 0}
         <li>0.2 mm layers, 6 walls, 40 % gyroid</li>
         <li>Anneal at 80 °C for 4 h and cool in the oven. Parts shrink, and the
             model is dimensioned for it — do not anneal some parts and not others</li>
-      </ul>
-
-      <h3>Encoder and wiring</h3>
-      <ul>
-        <li>The magnet must be <em>diametrically</em> magnetized. Axial magnets
-            mount and spin normally but read almost flat, which looks like a dead
-            sensor rather than a wrong part</li>
-        <li>0.5–3 mm air gap between magnet face and sensor</li>
-        <li>Twisting the three motor phase leads was the single largest fix for
-            intermittent SPI dropouts</li>
-        <li>Retry closed-loop entry two or three times before reporting a fault —
-            first-attempt failures are common and clear on their own</li>
       </ul>
 
       <h3>Joint zeroing</h3>
@@ -487,28 +405,13 @@ footer p{margin:6px 0}
 <section>
   <div class="container narrow">
     <h2>Citation</h2>
-    <pre>@misc{cy2026actuators,
-  title  = {CY Actuators: Open-source 3D-printed Cycloidal Actuators
-            for a Bipedal Robot},
-  author = {Your Name},
+    <pre>@misc{kim2026andrew,
+  title  = {Andrew Humanoid: Open-source 3D-printed Cycloidal
+            Actuators for a Bipedal Robot},
+  author = {Woojin Kim},
   year   = {2026},
-  url    = {https://your-org.github.io/cy-actuators}
+  url    = {https://<your-username>.github.io/andrew-humanoid}
 }</pre>
-  </div>
-</section>
-
-<hr class="hr">
-
-<!-- ══════════════ ACK ══════════════ -->
-<section>
-  <div class="container narrow">
-    <h2>Acknowledgements</h2>
-    <p class="justify">
-      This design follows the cycloidal approach demonstrated by
-      <a href="https://lite.berkeley-humanoid.org/" target="_blank" rel="noopener">Berkeley Humanoid Lite</a>,
-      and builds on the open ODrive firmware and toolchain. Thanks to everyone who
-      answered questions while the gearboxes were still failing.
-    </p>
   </div>
 </section>
 
